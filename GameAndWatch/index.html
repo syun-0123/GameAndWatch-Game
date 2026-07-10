@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta charset="UTF-8">
+    <title>レトロゲーム機</title>
+    <style>
+        body {
+            background: #ddd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #gameboy {
+            width: 320px;
+            height: 560px;
+            background: #ffe100;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .screen-frame {
+            width: 260px;
+            height: 260px;
+            background: #777;
+            margin: 20px auto;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .screen {
+            width: 160px;
+            height: 185px;
+            background: #d86480;
+            position: absolute;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            justify-content: center;
+            align-items: center;
+            color: #aee5c7;
+            font-size: 40px;
+            font-weight: bold;
+        }
+
+        #game {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: #d86480;
+        }
+
+        .power {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .power::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background: red;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .logo {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 28px;
+            font-style: italic;
+            font-weight: bold;
+        }
+
+        .dpad {
+            position: absolute;
+            left: 30px;
+            top: 350px;
+            width: 150px;
+            height: 150px;
+        }
+
+        .dpad::before,
+        .dpad::after {
+            content: "";
+            position: absolute;
+            background: #666;
+        }
+
+        .dpad::before {
+            width: 120px;
+            height: 50px;
+            top: 50px;
+        }
+
+        .dpad::after {
+            width: 50px;
+            height: 100px;
+            left: 30px;
+        }
+
+        .dpad button {
+            position: absolute;
+            z-index: 10;
+            width: 70px;
+            height: 70px;
+            font-size: 32px;
+        }
+
+        .button {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: #777;
+            position: absolute;
+            top: 365px;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        #a {
+            right: 80px;
+        }
+
+        #b {
+            right: 10px;
+        }
+
+        .dpad button {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: #555;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #up {
+            left: 30px;
+            top: 0;
+        }
+
+        #left {
+            left: -20px;
+            top: 50px;
+        }
+
+        #right {
+            left: 80px;
+            top: 50px;
+        }
+
+        #down {
+            left: 30px;
+            top: 100px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="gameboy">
+    
+        <div class="screen-frame">
+    
+            <div class="power">
+                POWER
+            </div>
+    
+            <div class="screen">
+                <canvas id="game" width="160" height="185"></canvas>
+            </div>
+    
+            <div class="logo">
+                GAME BOY
+            </div>
+    
+        </div>
+    
+        <div class="dpad">
+            <button id="up">↑</button>
+            <button id="left">←</button>
+            <button id="right">→</button>
+            <button id="down">↓</button>
+        </div>
+    
+        <div class="button" id="a">A</div>
+        <div class="button" id="b">B</div>
+    
+    </div>
+
+    </body>
+    <script>
+         const canvas = document.getElementById("game");
+            const ctx = canvas.getContext("2d");
+            const GROUND_Y = 165;
+        let player = {
+                x: 100,
+                y: GROUND_Y,
+                vx: 0,
+                vy: 0,
+                width: 20,
+                height: 20
+            };
+            
+
+            let score = 0;
+
+            let block = {
+                x: 65,
+                y: 80,
+                width: 30,
+                height: 30,
+                used: false,
+                timer:0
+            };
+
+            let coin = {
+                x: 0,
+                y: 0,
+                active: false,
+                timer: 0
+            };
+            function jump() {
+                    if (player.y >= GROUND_Y) {
+                        player.vy = -8;
+                    }
+                }
+                function update(){
+                    ctx.clearRect(
+                        0,
+                        0,
+                        canvas.width,
+                        canvas.height
+                    );
+                player.vy += 0.4;
+                    player.y += player.vy;
+
+                    if (player.y > GROUND_Y) {
+                        player.y = GROUND_Y;
+                        player.vy = 0;
+                    }
+                    if (block.used) {
+
+                        block.timer--;
+
+                        if (block.timer <= 0) {
+
+                            block.used = false;
+                        }
+                    }
+                    if (
+                        !block.used &&
+                        player.vy < 0 &&
+                        player.x + player.width > block.x &&
+                        player.x < block.x + block.width &&
+                        player.y < block.y + block.height &&
+                        player.y > block.y
+                    ) {
+                        block.used = true;
+                        block.timer = 60;
+
+                        coin.active = true;
+                        coin.x = block.x + 10;
+                        coin.y = block.y;
+
+                        score++;
+                    }
+                        if (coin.active) {
+
+                                coin.y -= 2;
+
+                                coin.timer++;
+
+                                if (coin.timer > 30) {
+                                    coin.active = false;
+                                    coin.timer = 0;
+                                }
+                            }
+                            ctx.fillStyle = block.used
+                                    ? "gray"
+                                    : "gold";
+
+                                ctx.fillRect(
+                                    block.x,
+                                    block.y,
+                                    block.width,
+                                    block.height
+                                );
+                                if (coin.active) {
+
+                                        ctx.fillStyle = "yellow";
+
+                                        ctx.beginPath();
+                                        ctx.arc(
+                                            coin.x,
+                                            coin.y,
+                                            8,
+                                            0,
+                                            Math.PI * 2
+                                        );
+
+                                        ctx.fill();
+                                    }
+                                    ctx.fillStyle = "lime";
+
+                                        ctx.fillRect(
+                                            player.x,
+                                            player.y,
+                                            player.width,
+                                            player.height
+                                        );
+                                        ctx.fillStyle = "white";
+                    ctx.font = "12px Arial";
+
+                    ctx.fillText(
+                        "SCORE: " + score,
+                        5,
+                        15
+                    );
+                    const now = new Date();
+
+                    const timeText =
+                        now.getHours().toString().padStart(2, "0")
+                        + ":"
+                        + now.getMinutes().toString().padStart(2, "0");
+
+                    ctx.fillStyle = "white";
+                    ctx.font = "40px Arial";
+                    ctx.fillText(timeText, 30, 65);
+                                }
+                                        document.getElementById("a").onclick = jump;
+                                        document.getElementById("left").onclick = () => {
+                                                if (player.x > 0) {
+                                                player.x -= 10;
+                                            }
+                                            };
+
+                                            document.getElementById("right").onclick = () => {
+                                                if (player.x < 140) {
+                                                    player.x += 10;
+                                                }
+                                            };
+                                            setInterval(update, 1000 / 60);
+    </script>
+    </html>
